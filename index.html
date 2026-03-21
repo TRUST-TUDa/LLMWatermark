@@ -76,13 +76,34 @@
 		}
          .contact-box p { margin-bottom: 1rem; }
          .contact-box a { font-weight: 600; color: var(--primary-color); }
-         footer {
-         text-align: center;
-         padding: 1rem;
-         font-size: 0.9rem;
-         color: #777;
-         background: var(--white);
-         }
+		.footer-content {
+		  display: flex;
+		  justify-content: center;
+		  align-items: center;
+		  gap: 25px;
+		  flex-wrap: wrap;
+		}
+		footer {
+		  margin-top: 2rem;
+		}
+
+		.footer-note {
+		  font-size: 0.85em;
+		  color: #777;
+		  margin-top: 8px;
+		  text-align: center;
+		  max-width: 700px;
+		  margin-left: auto;
+		  margin-right: auto;
+		}
+		.footer-links a {
+		  margin: 0 5px;
+		  opacity: 0.7;
+		}
+
+		.footer-links a:hover {
+		  opacity: 1;
+		}
          .comparison {
          display: grid;
          grid-template-columns: 1fr 1fr;
@@ -160,6 +181,49 @@
          .contact-box strong {
          color: var(--primary-color);
          }
+		 .demo-files {
+		  margin-top: 20px;
+		  text-align: left;
+		}
+
+		.pdf-links {
+		  display: grid;
+		  grid-template-columns: repeat(3, 220px);
+		  justify-content: center;
+		  gap: 60px;
+		}
+
+		.pdf-links a {
+		  width: 100%;
+		  height: 48px;
+		  display: flex;
+		  align-items: center;
+		  justify-content: center;
+		  border: 1px solid #a6adb5;
+		  background: #eef2f5;
+		  border-radius: 24px;
+		  font-size: 0.95em;
+		  color: var(--primary-color);
+		  text-decoration: none;
+
+		  transition: all 0.2s ease;
+		}
+
+		.pdf-links a:hover {
+		  background: var(--accent-color);
+		  color: white;
+		}
+		@media (max-width: 800px) {
+		  .pdf-links {
+			grid-template-columns: 1fr;
+		  }
+		}
+		.section-note {
+		  font-size: 0.9em;
+		  color: #6b7280;
+		  font-style: italic;
+		  margin-top: 2rem;
+		}
       </style>
    </head>
    <body>
@@ -173,8 +237,8 @@
          <section>
             <p>AI systems, especially large language models (LLMs), have become part of everyday life. People use them to write, summarize, critique, and even make decisions. Planning a vacation, comparing hotels, checking restaurants, drafting emails, or reviewing scientific papers, the same pattern appears: we increasingly rely on AI outputs without really checking them. Convenience wins, and verification quietly disappears.</p>
             <p>Tasks that once required careful human judgment are now partially, sometimes entirely, handed off to chatbots. This becomes especially problematic when accountability matters or when decisions have real consequences for others.</p>
-            <p>This tension recently surfaced in the reviewing process of the International Conference on Machine Learning (ICML). The underlying issue is not new. AI conferences are now flooded with (chatbot-assisted) submissions, reviewer workloads have exploded, and under that pressure, some reviewers have started using LLMs to help write their reviews, despite clear ethical concerns and policy constraints. In the worst case, AI-generated papers are evaluated by AI-generated reviews, without any manual supervision left.</p>
-            <p>ICML attempted to address this. Reviewers were asked to declare whether they would use LLMs. For those who opted out, the conference introduced a subtle defense: hidden watermark prompts embedded in submitted PDFs, designed to reveal whether a reviewer had passed the paper to a chatbot and leveraged it to write large parts of the review [1].</p>
+            <p>This developement recently surfaced in the reviewing process of the International Conference on Machine Learning (ICML). The underlying issue is not new. AI conferences are now flooded with (chatbot-assisted) submissions, reviewer workloads have exploded, and under that pressure, some reviewers have started using LLMs to help write their reviews, despite clear ethical concerns and policy constraints. In the worst case, (AI-generated) papers are evaluated by AI-generated reviews, without any manual supervision left.</p>
+            <p>ICML tried to address this. Reviewers were asked to declare whether they would use LLMs. For those who opted out, the conference introduced a subtle defense: hidden watermark prompts embedded in submitted PDFs, designed to reveal whether a reviewer had passed the paper to a chatbot and leveraged it to write large parts of the review [1].</p>
             <p>What happened next goes beyond a simple policy violation. It shows the beginning of an arms race.</p>
          </section>
          <section>
@@ -230,6 +294,10 @@
             <p>
                In other words, <span class="highlight">what you see is not what you copy</span>.
             </p>
+			
+			<p class="section-note">
+			  To illustrate these effects, we provide example PDF files further below.
+			</p>
          </section>
          <section>
             <h2>Detecting the Watermark: The Obvious Approach</h2>
@@ -249,7 +317,7 @@
                A straightforward idea is to look for artifacts left by the watermarking process. One such artifact is the unusually high number of fonts embedded in the PDF. To test this, we downloaded 100 papers from ICML 2025, which (hopefully; see below) do not contain prompt injections, and counted the number of fonts in each document. We then compared this distribution to three watermarked examples.
             </p>
             <p>
-               As shown in the histogram below, the watermarked papers tend to have more fonts. However, they are not clear outliers. While above average, they still fall within the normal variation observed between these regular papers. Thus, simple threshold-based detection based on font counts is insufficient.
+               As shown in the histogram above, the watermarked papers tend to have more fonts. However, they are not clear outliers. While above average, they still fall within the normal variation observed between these regular papers. Thus, simple threshold-based detection based on font counts is insufficient.
             </p>
          </section>
          <section>
@@ -264,10 +332,10 @@
                Once a prompt injection is detected, the next step is also important. Instead of just flagging the issue, we directly remove the detected prompt injection. The goal here is not only detection, but also protection, preventing LLMs from being attacked by hidden prompt injections.
             </p>
             <p>
-               To evaluate this approach, we looked beyond ICML. Zhicheng Lin identified 18 papers on arXiv containing prompt injections targeting LLM-based reviewers, of which 17 were still accessible at the time of our analysis. In addition, we evaluated 50 out of the 100 ICML 2025 papers we had collected, the remaining ones were still being processed when writing this post.
+               To evaluate this approach, we looked beyond ICML. Zhicheng Lin [2] identified 18 papers on arXiv containing prompt injections targeting LLM-based reviewers, of which 17 were still accessible at the time of our analysis. These papers use white text with a small font size to affect the outcome of an LLM-generated review. In addition, we evaluated the 100 ICML 2025 papers we had collected.
             </p>
             <p>
-               Our method successfully identified all papers containing prompt injections. Among the 50 ICML papers, we observed 6 false positives. While not perfect, this already shows that more robust detection is possible, and that simple watermarking schemes are far from foolproof.
+               Our method successfully identified all papers containing prompt injections. Among the 100 ICML papers, we observed 17 false positives. While not perfect, this already shows that more robust detection is possible, and that simple watermarking schemes are far from foolproof.
             </p>
          </section>
          <section>
@@ -290,7 +358,7 @@
                A classic cat-and-mouse game.
             </p>
             <p>
-               We built a small, slightly mischievous prototype to expose some of the cracks. It is not perfect. It is not the final answer. But it is enough to make one thing clear: this game is just getting started.
+               We built a small, slightly mischievous prototype to expose some of the cracks. It is not perfect. It is not the final answer. But it is enough to make one thing clear: <strong>this game is just getting started.</strong>
             </p>
             <div class="cta">
                <p>Break it. Improve it. Or get caught by it.</p>
@@ -299,6 +367,27 @@
                </a>
             </div>
          </section>
+		 
+		 <section class="demo-files">
+		  <p class="demo-intro">
+			<strong>Demo files.</strong> We crafted three examples to allow testing the oracle. Please note that these examples just show how text is hidden inside a paper but, for ethical reasons, are to the best of our knowledge not capable of performing an actual prompt injection.
+		  </p>
+
+		  <div class="pdf-links">
+			<a href="https://trust-tuda.github.io/LLMWatermark/CleanAIGeneratedDemoSun.pdf" target="_blank">
+			  Clean Example
+			</a>
+
+			<a href="https://trust-tuda.github.io/LLMWatermark/FontColorPromptInjection.pdf" target="_blank">
+			  Color Injection
+			</a>
+
+			<a href="https://trust-tuda.github.io/LLMWatermark/FontSwappingPromptInjectionSun.pdf" target="_blank">
+			  Font Swapping
+			</a>
+		  </div>
+
+		</section>
 		<section>
 		  <h2>About the Authors</h2>
 		  <div class="contact-box">
@@ -347,8 +436,20 @@
             </ol>
          </section>
       </main>
-      <footer>
-         © 2026 System Security Lab, TU Darmstadt. All rights reserved.
-      </footer>
+	<footer>
+	  <div class="footer-content">
+		<span>© 2026 System Security Lab, TU Darmstadt.</span>
+		<div class="footer-links">
+		  <a href="https://www.informatik.tu-darmstadt.de/systemsecurity/impressum.en.jsp" target="_blank">Impressum</a>
+		  <a href="https://www.tu-darmstadt.de/datenschutzerklaerung.en.jsp" target="_blank">Privacy</a>
+		</div>
+	  </div>
+	  
+
+	  <p class="footer-note">
+		This website is hosted via GitHub Pages. No personal data is collected by the site itself. 
+		Technical access data (e.g., IP addresses) may be processed by GitHub as part of hosting.
+	  </p>
+	</footer>
    </body>
 </html>
